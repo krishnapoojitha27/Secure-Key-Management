@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Key Management & Access Control</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="login-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at top left, #2a1538, #0b0716); z-index: 9999; display: flex; justify-content: center; align-items: center; overflow: hidden;">
+        
+        <!-- Animated glowing orbs in background -->
+        <div style="position: absolute; width: 500px; height: 500px; background: rgba(255, 165, 134, 0.12); border-radius: 50%; top: -150px; left: -150px; filter: blur(90px);"></div>
+        <div style="position: absolute; width: 400px; height: 400px; background: rgba(181, 26, 43, 0.15); border-radius: 50%; bottom: -100px; right: -50px; filter: blur(90px);"></div>
+
+        <div style="width: 420px; text-align: center; padding: 50px 40px; background: rgba(36, 47, 89, 0.25); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255, 165, 134, 0.15); border-radius: 24px; box-shadow: 0 30px 60px rgba(0,0,0,0.6); position: relative; z-index: 2;">
+            
+            <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--bright-red), var(--peach)); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 25px auto; box-shadow: 0 10px 25px rgba(181, 26, 43, 0.4);">
+                <i class="fa-solid fa-shield-halved" style="font-size: 35px; color: #fff;"></i>
+            </div>
+            
+            <h2 style="color: #fff; margin-bottom: 8px; font-weight: 700; font-size: 28px; letter-spacing: 0.5px;">Welcome Back</h2>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 35px; font-size: 14px;">Log in to Secure Key Manager</p>
+            
+            <form id="login-form" style="display: flex; flex-direction: column; gap: 20px; text-align: left;">
+                <div style="position: relative;">
+                    <i class="fa-solid fa-user" style="position: absolute; top: 17px; left: 18px; color: var(--peach); opacity: 0.8; font-size: 16px;"></i>
+                    <input type="text" id="login-username" placeholder="Username" required style="width: 100%; padding: 16px 16px 16px 50px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; font-size: 15px; outline: none; transition: all 0.3s ease;">
+                </div>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; top: 17px; left: 18px; color: var(--peach); opacity: 0.8; font-size: 16px;"></i>
+                    <input type="password" id="login-password" placeholder="Password" required style="width: 100%; padding: 16px 16px 16px 50px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; font-size: 15px; outline: none; transition: all 0.3s ease;">
+                </div>
+                <button type="submit" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';" style="width: 100%; padding: 16px; margin-top: 15px; background: linear-gradient(135deg, var(--bright-red), #e74c3c); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 8px 20px rgba(181, 26, 43, 0.4);">
+                    Authenticate <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>
+                </button>
+            </form>
+            
+            <div style="margin-top: 30px; font-size: 12px; color: rgba(255,255,255,0.4); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <p style="margin-bottom: 5px; color: rgba(255,255,255,0.6);"><strong>Demo Credentials:</strong></p>
+                <p>admin/admin123 • auditor/auditor123 • developer/dev123</p>
+            </div>
+        </div>
+    </div>
+    <div class="app-container">
+        <!-- Sidebar / Navbar -->
+        <nav class="sidebar navbar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <h2>SecuKey</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</li>
+                <li data-target="key-management"><i class="fa-solid fa-key"></i> Key Management</li>
+                <li data-target="access-control"><i class="fa-solid fa-users-gear"></i> Access Control</li>
+                <li data-target="audit-logs"><i class="fa-solid fa-clipboard-list"></i> Audit Logs</li>
+                <li data-target="admin-panel"><i class="fa-solid fa-sliders"></i> Admin Panel</li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-subtitle">System Overview and Active Sessions</p>
+                </div>
+                <div class="header-profile">
+                    <div class="notification-icon" id="notification-btn" style="position: relative; cursor: pointer;">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge">3</span>
+                        
+                        <div id="notification-dropdown" class="card" style="display: none; position: absolute; top: 35px; right: -10px; width: 300px; padding: 15px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.5); cursor: default;">
+                            <h4 style="margin-bottom: 10px; border-bottom: 1px solid var(--blue-gray); padding-bottom: 5px; color: var(--peach); font-size: 14px;">Recent Alerts</h4>
+                            <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px;">
+                                <li style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><i class="fa-solid fa-circle-exclamation" style="color: var(--danger); margin-right: 8px;"></i> Failed login from IP 192.168.1.45</li>
+                                <li style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><i class="fa-solid fa-rotate" style="color: var(--success); margin-right: 8px;"></i> KMS-Prod-01 Key Auto-Rotated</li>
+                                <li style="padding: 10px 0;"><i class="fa-solid fa-shield" style="color: var(--warning); margin-right: 8px;"></i> ABAC Policy update required</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <span id="current-user-role" style="color: var(--peach); font-weight: bold; font-size: 14px;">Super Admin</span>
+                        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="page-section active-section">
+                    <div class="stats-grid">
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-key"></i></div>
+                            <div class="stat-details">
+                                <h3>Active Keys</h3>
+                                <p class="stat-number">1,248</p>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-shield-check"></i></div>
+                            <div class="stat-details">
+                                <h3>Rotations (30d)</h3>
+                                <p class="stat-number">342</p>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                            <div class="stat-details">
+                                <h3>Active Sessions</h3>
+                                <p class="stat-number">89</p>
+                            </div>
+                        </div>
+                        <div class="card stat-card warning">
+                            <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="stat-details">
+                                <h3>Anomalies</h3>
+                                <p class="stat-number">2</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-details">
+                        <div class="card recent-activity">
+                            <h3><i class="fa-solid fa-bolt"></i> Recent Activity</h3>
+                            <ul class="activity-list">
+                                <li>
+                                    <span class="activity-time">10:42 AM</span>
+                                    <span class="activity-desc">KMS-Prod-01 Key Auto-Rotated</span>
+                                    <span class="status success">Success</span>
+                                </li>
+                                <li>
+                                    <span class="activity-time">09:15 AM</span>
+                                    <span class="activity-desc">Failed login attempt from IP 192.168.1.45</span>
+                                    <span class="status error">Blocked</span>
+                                </li>
+                                <li>
+                                    <span class="activity-time">08:30 AM</span>
+                                    <span class="activity-desc">Admin updated ABAC policy for DB-Access</span>
+                                    <span class="status info">Info</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card system-health">
+                            <h3><i class="fa-solid fa-heart-pulse"></i> System Health</h3>
+                            <div class="health-item">
+                                <span>KMS Engine (HSM)</span>
+                                <div class="progress-bar"><div class="progress" style="width: 100%;"></div></div>
+                                <span>Online</span>
+                            </div>
+                            <div class="health-item">
+                                <span>Access Control (PDP)</span>
+                                <div class="progress-bar"><div class="progress" style="width: 98%;"></div></div>
+                                <span>98%</span>
+                            </div>
+                            <div class="health-item">
+                                <span>Audit Log DB</span>
+                                <div class="progress-bar"><div class="progress" style="width: 75%;"></div></div>
+                                <span>75% Cap</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Key Management Section -->
+                <section id="key-management" class="page-section">
+                    <div class="action-bar">
+                        <button class="btn-primary" id="btn-generate-key"><i class="fa-solid fa-plus"></i> Generate New Key</button>
+                    </div>
+                    <div class="card table-card">
+                        <h3>Cryptographic Keys</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Key ID</th>
+                                    <th>Algorithm</th>
+                                    <th>Status</th>
+                                    <th>Created Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>key-aes-prod-01</td>
+                                    <td>AES-256-GCM</td>
+                                    <td><span class="status success">Active</span></td>
+                                    <td>2026-03-15</td>
+                                    <td>
+                                        <button class="btn-small"><i class="fa-solid fa-rotate"></i> Rotate</button>
+                                        <button class="btn-small btn-danger"><i class="fa-solid fa-ban"></i> Revoke</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>key-rsa-exchange</td>
+                                    <td>RSA-4096</td>
+                                    <td><span class="status success">Active</span></td>
+                                    <td>2026-02-10</td>
+                                    <td>
+                                        <button class="btn-small"><i class="fa-solid fa-rotate"></i> Rotate</button>
+                                        <button class="btn-small btn-danger"><i class="fa-solid fa-ban"></i> Revoke</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>key-legacy-04</td>
+                                    <td>AES-128</td>
+                                    <td><span class="status error">Revoked</span></td>
+                                    <td>2025-11-20</td>
+                                    <td>
+                                        <button class="btn-small" disabled><i class="fa-solid fa-trash"></i> Delete</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Access Control Section -->
+                <section id="access-control" class="page-section">
+                    <div class="grid-2-col">
+                        <div class="card">
+                            <h3>Role-Based Access Control (RBAC)</h3>
+                            <p>Manage standard user roles and permissions.</p>
+                            <ul class="role-list" id="roles-list"></ul>
+                            <button id="btn-add-role" type="button" class="btn-secondary" style="margin-top: 15px;">Add Role</button>
+                        </div>
+                        <div class="card">
+                            <h3>Attribute-Based Access (ABAC)</h3>
+                            <p>Fine-grained policies based on user, resource, and environment attributes.</p>
+                            <div class="policy-list" id="policies-list"></div>
+                            <button id="btn-create-policy" type="button" class="btn-secondary" style="margin-top: 15px;">Create Policy</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Audit Logs Section -->
+                <section id="audit-logs" class="page-section">
+                    <div class="filter-bar card">
+                        <input type="text" placeholder="Search logs..." class="search-input">
+                        <select class="filter-select">
+                            <option>All Events</option>
+                            <option>Key Usage</option>
+                            <option>Access Denied</option>
+                            <option>Admin Actions</option>
+                        </select>
+                        <button class="btn-primary">Filter</button>
+                    </div>
+                    <div class="card">
+                        <div class="log-terminal">
+                            <div class="log-line"><span class="log-time">[2026-04-26 20:30:11]</span> <span class="log-level info">INFO</span> <span>System initialization check completed. Integrity: Valid.</span></div>
+                            <div class="log-line"><span class="log-time">[2026-04-26 20:31:05]</span> <span class="log-level auth">AUTH</span> <span>User 'j.doe' authenticated successfully via MFA.</span></div>
+                            <div class="log-line"><span class="log-time">[2026-04-26 20:31:08]</span> <span class="log-level pdenied">DENY</span> <span>PDP denied access for 'j.doe' to resource 'key-aes-prod-01' (Policy: Not in IP whitelist).</span></div>
+                            <div class="log-line"><span class="log-time">[2026-04-26 20:35:22]</span> <span class="log-level info">INFO</span> <span>Argon2id hash verification successful for admin session.</span></div>
+                            <div class="log-line"><span class="log-time">[2026-04-26 20:40:01]</span> <span class="log-level crit">CRIT</span> <span>Anomaly detected: 50 failed login attempts from IP 203.0.113.4. Lockout applied.</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Admin Panel Section -->
+                <section id="admin-panel" class="page-section">
+                    <div class="card">
+                        <h3>System Configuration</h3>
+                        <form class="config-form">
+                            <div class="form-group">
+                                <label>Default Encryption Algorithm</label>
+                                <select>
+                                    <option selected>AES-256-GCM</option>
+                                    <option>ChaCha20-Poly1305</option>
+                                    <option>AES-128-GCM</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Key Rotation Interval (Days)</label>
+                                <input type="number" value="30">
+                            </div>
+                            <div class="form-group">
+                                <label>MFA Enforcement</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="mfa-toggle" checked>
+                                    <label for="mfa-toggle">Require for all users</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Zero Trust Mode (Strict Verification)</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="zt-toggle" checked>
+                                    <label for="zt-toggle">Enabled</label>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-primary" onclick="alert('Configuration Saved!')">Save Configuration</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Key Generation -->
+    <div class="modal" id="generate-key-modal">
+        <div class="modal-content card">
+            <span class="close-modal">&times;</span>
+            <h2>Generate New Key</h2>
+            <form id="key-form">
+                <div class="form-group">
+                    <label>Key Name / Alias</label>
+                    <input type="text" id="key-name" placeholder="e.g. app-db-encryption" required>
+                </div>
+                <div class="form-group">
+                    <label>Algorithm</label>
+                    <select id="key-algorithm">
+                        <option>AES-256-GCM (Symmetric)</option>
+                        <option>RSA-4096 (Asymmetric)</option>
+                        <option>ECC Curve25519 (Asymmetric)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Intended Use</label>
+                    <select id="key-use">
+                        <option>Data Encryption (Bulk)</option>
+                        <option>Key Exchange</option>
+                        <option>Digital Signature</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Generate & Store in HSM</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Adding RBAC Role -->
+    <div class="modal" id="add-role-modal">
+        <div class="modal-content card">
+            <span class="close-modal">&times;</span>
+            <h2>Add New Role</h2>
+            <form id="add-role-form">
+                <div class="form-group">
+                    <label>Role Name</label>
+                    <input type="text" id="role-name" placeholder="e.g. Support Engineer" required>
+                </div>
+                <div class="form-group">
+                    <label>Role Description</label>
+                    <input type="text" id="role-description" placeholder="e.g. Can access support dashboards only" required>
+                </div>
+                <button type="submit" class="btn-primary">Save Role</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Creating / Editing ABAC Policy -->
+    <div class="modal" id="policy-modal">
+        <div class="modal-content card">
+            <span class="close-modal">&times;</span>
+            <h2 id="policy-modal-title">Create Policy</h2>
+            <form id="policy-form">
+                <input type="hidden" id="policy-id">
+                <div class="form-group">
+                    <label>Policy Expression</label>
+                    <input type="text" id="policy-expression" placeholder="e.g. Allow access IF Time = 09:00-17:00 AND IP in [10.0.0.0/8]" required>
+                </div>
+                <button type="submit" id="policy-submit" class="btn-primary">Save Policy</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=2"></script>
+</body>
+</html>
